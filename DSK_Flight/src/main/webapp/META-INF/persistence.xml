@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<persistence xmlns="http://xmlns.jcp.org/xml/ns/persistence"
+             xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+             xsi:schemaLocation="http://xmlns.jcp.org/xml/ns/persistence
+             http://xmlns.jcp.org/xml/ns/persistence/persistence_2_2.xsd"
+             version="2.2">
+    
+    <persistence-unit name="VoyageConnectPU" transaction-type="RESOURCE_LOCAL">
+        
+        <!-- Provider Hibernate -->
+        <provider>org.hibernate.jpa.HibernatePersistenceProvider</provider>
+        
+        <!-- Liste de TOUTES les entités -->
+        <class>com.voyageconnect.model.Role</class>
+        <class>com.voyageconnect.model.User</class>
+        <class>com.voyageconnect.model.Destination</class>
+        <class>com.voyageconnect.model.Offer</class>
+        <class>com.voyageconnect.model.Flight</class>
+        <class>com.voyageconnect.model.Hotel</class>
+        <class>com.voyageconnect.model.Circuit</class>
+        <class>com.voyageconnect.model.CircuitStep</class>
+        <class>com.voyageconnect.model.Availability</class>
+        <class>com.voyageconnect.model.Promotion</class>
+        <class>com.voyageconnect.model.Reservation</class>
+        <class>com.voyageconnect.model.Payment</class>
+        <class>com.voyageconnect.model.Invoice</class>
+        <class>com.voyageconnect.model.Review</class>
+        <class>com.voyageconnect.model.Notification</class>
+        
+        <properties>
+            <!-- Configuration de la connexion à la base de données -->
+            <property name="javax.persistence.jdbc.driver" value="com.mysql.cj.jdbc.Driver"/>
+            <property name="javax.persistence.jdbc.url" value="jdbc:mysql://localhost:3306/voyageconnect?useSSL=false&amp;serverTimezone=UTC"/>
+            <property name="javax.persistence.jdbc.user" value="root"/>
+            <property name="javax.persistence.jdbc.password" value=""/>
+            
+            <!-- Configuration Hibernate -->
+            <property name="hibernate.dialect" value="org.hibernate.dialect.MySQL8Dialect"/>
+            
+            <!-- 
+                Stratégie de génération du schéma :
+                - create : supprime et recrée les tables à chaque démarrage (DEV)
+                - update : met à jour le schéma sans supprimer les données (DEV/TEST)
+                - validate : vérifie que le schéma correspond aux entités (PROD)
+                - none : ne fait rien (PROD)
+            -->
+            <property name="hibernate.hbm2ddl.auto" value="create-drop"/>
+            
+            <!-- Afficher les requêtes SQL dans la console (DEV uniquement) -->
+            <property name="hibernate.show_sql" value="true"/>
+            <property name="hibernate.format_sql" value="true"/>
+            
+            <!-- Utiliser les commentaires SQL -->
+            <property name="hibernate.use_sql_comments" value="true"/>
+            
+            <!-- Encodage UTF-8 -->
+            <property name="hibernate.connection.characterEncoding" value="utf8"/>
+            <property name="hibernate.connection.useUnicode" value="true"/>
+        </properties>
+        
+    </persistence-unit>
+    
+</persistence>
