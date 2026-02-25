@@ -79,7 +79,7 @@
             <c:forEach var="h" items="${hotels}">
                 <div class="col-lg-4 col-md-6 mb-4">
                     <%-- carte cliquable entière --%>
-                    <a href="booking?id=${h.id}" class="text-decoration-none text-reset">
+                    <a href="booking?offerId=${h.id}" class="text-decoration-none text-reset">
                         <div class="hotel-card h-100">
                             <img src="${not empty h.imageUrl ? h.imageUrl : 'https://images.unsplash.com/photo-1631049307264-da0ec9d70304?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=60'}"
                                  alt="${h.hotelName}" class="hotel-image">

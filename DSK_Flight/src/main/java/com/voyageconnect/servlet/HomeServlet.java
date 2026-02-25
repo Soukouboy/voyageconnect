@@ -44,12 +44,12 @@ public class HomeServlet extends HttpServlet {
             request.setAttribute("recentOffers", recentOffers);
             
             // Récupérer les offres populaires (6 plus réservées)
-            List<Offer> popularOffers = offerService.findPopularOffers(6);
-            request.setAttribute("popularOffers", popularOffers);
+          //  List<Offer> popularOffers = offerService.findRecentOffers(5);
+            //request.setAttribute("Offers", popularOffers);
             
             // Récupérer les offres avec les meilleures notes (6 meilleures)
-            List<Offer> bestRatedOffers = offerService.findBestRatedOffers(6);
-            request.setAttribute("bestRatedOffers", bestRatedOffers);
+      //      List<Offer> bestRatedOffers = offerService.findBestRatedOffers(6);
+        //    request.setAttribute("bestRatedOffers", bestRatedOffers);
             
             // Récupérer les destinations populaires
             List<Destination> allDestinations = destinationService.findAll();

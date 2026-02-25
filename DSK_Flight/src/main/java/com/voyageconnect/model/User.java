@@ -2,8 +2,10 @@ package com.voyageconnect.model;
 
 import javax.persistence.*;
 import java.io.Serializable;
+import java.util.ArrayList;
 import java.util.Date;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Objects;
 import java.util.Set;
 
@@ -77,7 +79,7 @@ public class User implements Serializable{
 	        joinColumns = @JoinColumn(name = "user_id"),
 	        inverseJoinColumns = @JoinColumn(name = "role_id")
 	    )
-	    private Set<Role> roles = new HashSet<>();
+	    private List<Role> roles= new ArrayList<>();
 	    
 	    
 	    /**
@@ -163,6 +165,7 @@ public class User implements Serializable{
 	     * Vérifie si l'utilisateur a un rôle spécifique
 	     * Exemple : user.hasRole("ADMIN")
 	     */
+		
 	    public boolean hasRole(String roleName) {
 	        return roles.stream()
 	                .anyMatch(role -> role.getName().equals(roleName));
@@ -264,12 +267,12 @@ public class User implements Serializable{
 		}
 
 
-		public Set<Role> getRoles() {
+		public List<Role> getRoles() {
 			return roles;
 		}
 
 
-		public void setRoles(Set<Role> roles) {
+		public void setRoles(List<Role> roles) {
 			this.roles = roles;
 		}
 

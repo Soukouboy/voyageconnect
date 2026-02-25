@@ -51,23 +51,24 @@ public class DashboardServlet extends HttpServlet {
         try {
             // Récupérer toutes les réservations de l'utilisateur
             List<Reservation> allReservations = reservationService.findByUser(user.getId());
-            request.setAttribute("allReservations", allReservations);
+            int reservationsCount=allReservations.size();
+            session.setAttribute("allReservations", allReservations);
             
             // Récupérer les réservations à venir
             List<Reservation> upcomingReservations = reservationService.findUpcomingByUser(user.getId());
-            request.setAttribute("upcomingReservations", upcomingReservations);
+            session.setAttribute("upcomingReservations", upcomingReservations);
             
             // Récupérer les notifications non lues
             List<Notification> unreadNotifications = notificationService.findUnreadByUser(user.getId());
-            request.setAttribute("unreadNotifications", unreadNotifications);
+            session.setAttribute("unreadNotifications", unreadNotifications);
             
             // Compter les notifications non lues
             long unreadCount = notificationService.countUnreadByUser(user.getId());
-            request.setAttribute("unreadCount", unreadCount);
+            session.setAttribute("unreadCount", unreadCount);
             
             // Statistiques
-            request.setAttribute("totalReservations", allReservations.size());
-            request.setAttribute("upcomingCount", upcomingReservations.size());
+            session.setAttribute("totalReservations", allReservations.size());
+            session.setAttribute("upcomingCount", upcomingReservations.size());
             
             // Afficher le dashboard
             request.getRequestDispatcher("/WEB-INF/views/dashboard.jsp").forward(request, response);

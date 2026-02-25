@@ -50,60 +50,68 @@ public class TestCompletCRUD {
 
     public static void main(String[] args) {
        
-    	AuthService auth = new AuthService();
-    	 long testUserId;
-    	try {
-            // CREATE
-            System.out.println("✍️  CREATE: Création d'un utilisateur Admin...");
-            User user = new User();
-            user.setFirstName("Soukouboy");
-            user.setLastName("DSK");
-            user.setEmail("diadiesoukouhadia@gmail.com");
-            user.setPasswordHash("Soukouna2004");
-            user.setEnabled(true);
-          //  Role role = new Role("ADMIN");
-          //  user.addRole(role);
-            user.setCreatedAt(new Date());
-
-            User createdUser = auth.register(user);
-            testUserId = createdUser.getId();
-            System.out.println("   ✅ Utilisateur créé avec ID : " + createdUser.getId());
-            System.out.println("   ✅ Email : " + createdUser.getEmail());
-
-            // READ BY ID
-            System.out.println("📖 READ: Lecture de l'utilisateur par ID...");
-            Optional<User> foundUser = auth.findUserById(testUserId);
-            if (foundUser.isPresent()) {
-                System.out.println("   ✅ Utilisateur trouvé : " + foundUser.get().getFirstName() + " " + foundUser.get().getLastName());
-                System.out.println("Role de l'utilisateur: "+foundUser.get().getRoles().toString());
-            }
-
-            // READ BY EMAIL
-            System.out.println("📖 READ: Lecture de l'utilisateur par email...");
-            Optional<User> userByEmail = auth.findUserByEmail("diadiesoukouhadia@gmail.com");
-            if (userByEmail.isPresent()) {
-                System.out.println("   ✅ Utilisateur trouvé par email : " + userByEmail.get().getEmail());
-            }
-
-           
-
-     
+    	List<Offer> offers;
+    	OfferService offerService = new OfferService();
     	
-    	
-        System.out.println("\n" + "=".repeat(80));
-        System.out.println("✅ TOUS LES TESTS SONT RÉUSSIS ! 🎉");
-        System.out.println("=".repeat(80) + "\n");
-
-    } catch (Exception e) {
-        System.err.println("\n❌ ERREUR DÉTECTÉE PENDANT LES TESTS !");
-        System.err.println("=".repeat(80));
-        e.printStackTrace();
-        System.err.println("=".repeat(80) + "\n");
-    } finally {
-        JPAUtil.closeEntityManagerFactory();
-        System.out.println("🔒 EntityManagerFactory fermé.");
-    }
-
+    	offers= offerService.searchOffersByDestinationAndOfferType("Bamako");
+    	for (var offer:offers) {
+    		System.out.println("Offres:"+offer.toString());
+    	}
+    
+//    	AuthService auth = new AuthService();
+//    	 long testUserId;
+//    	try {
+//            // CREATE
+//            System.out.println("✍️  CREATE: Création d'un utilisateur Admin...");
+//            User user = new User();
+//            user.setFirstName("Soukouboy");
+//            user.setLastName("DSK");
+//            user.setEmail("diadiesoukouhadia@gmail.com");
+//            user.setPasswordHash("Soukouna2004");
+//            user.setEnabled(true);
+//          //  Role role = new Role("ADMIN");
+//          //  user.addRole(role);
+//            user.setCreatedAt(new Date());
+//
+//            User createdUser = auth.register(user);
+//            testUserId = createdUser.getId();
+//            System.out.println("   ✅ Utilisateur créé avec ID : " + createdUser.getId());
+//            System.out.println("   ✅ Email : " + createdUser.getEmail());
+//
+//            // READ BY ID
+//            System.out.println("📖 READ: Lecture de l'utilisateur par ID...");
+//            Optional<User> foundUser = auth.findUserById(testUserId);
+//            if (foundUser.isPresent()) {
+//                System.out.println("   ✅ Utilisateur trouvé : " + foundUser.get().getFirstName() + " " + foundUser.get().getLastName());
+//                System.out.println("Role de l'utilisateur: "+foundUser.get().getRoles().toString());
+//            }
+//
+//            // READ BY EMAIL
+//            System.out.println("📖 READ: Lecture de l'utilisateur par email...");
+//            Optional<User> userByEmail = auth.findUserByEmail("diadiesoukouhadia@gmail.com");
+//            if (userByEmail.isPresent()) {
+//                System.out.println("   ✅ Utilisateur trouvé par email : " + userByEmail.get().getEmail());
+//            }
+//
+//           
+//
+//     
+//    	
+//    	
+//        System.out.println("\n" + "=".repeat(80));
+//        System.out.println("✅ TOUS LES TESTS SONT RÉUSSIS ! 🎉");
+//        System.out.println("=".repeat(80) + "\n");
+//
+//    } catch (Exception e) {
+//        System.err.println("\n❌ ERREUR DÉTECTÉE PENDANT LES TESTS !");
+//        System.err.println("=".repeat(80));
+//        e.printStackTrace();
+//        System.err.println("=".repeat(80) + "\n");
+//    } finally {
+//        JPAUtil.closeEntityManagerFactory();
+//        System.out.println("🔒 EntityManagerFactory fermé.");
+//    }
+//
 
     }
             // Test Role

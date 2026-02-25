@@ -138,6 +138,12 @@ public abstract class Offer implements Serializable {
     /**
      * Calcule le nombre d'avis
      */
+    
+    @Transient   // pas de colonne en base
+    public String getType() {
+        return this.getClass().getSimpleName();   // Flight, Hotel, Circuit
+    }
+    
     public int getReviewCount() {
         return reviews.size();
     }

@@ -4,6 +4,7 @@ import com.voyageconnect.dao.*;
 import com.voyageconnect.model.*;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.util.Date;
 import java.util.List;
 import java.util.Optional;
@@ -96,6 +97,20 @@ public class OfferService {
         return offerDAO.searchOffers(keyword);
     }
     
+    
+    public List<Offer> searchOffersByDestinationAndOfferType(String destination) {
+        // Validation de la destination
+        if (destination == null || destination.trim().isEmpty()) {
+            throw new IllegalArgumentException("La destination est obligatoire");
+        }
+        
+        // Normalisation de la destination
+        String normalizedDest = destination.trim().toLowerCase();
+        
+        // Appel du DAO (offerType peut être null)
+        return offerDAO.findByDestinationAndType(normalizedDest);
+    }
+    
     /**
      * Recherche avancée avec plusieurs critères
      */
@@ -113,6 +128,8 @@ public class OfferService {
         }
         return offerDAO.findByDestination(destinationId);
     }
+    
+    
     
     /**
      * Trouve les offres dans une fourchette de prix

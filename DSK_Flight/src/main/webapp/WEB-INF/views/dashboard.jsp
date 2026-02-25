@@ -1,5 +1,5 @@
 <%@ page language="java" contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" %>
-<%@ page import="java.util.*" %>
+<%@ page import="java.util.*, com.voyageconnect.model.Reservation, com.voyageconnect.enums.ReservationStatus" %>
 <%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
 <%@ taglib prefix="fmt" uri="http://java.sun.com/jsp/jstl/fmt" %>
 <!DOCTYPE html>
@@ -242,6 +242,21 @@
             color: #d97706;
         }
 
+        .status-completed {
+            background: #e0e7ff;
+            color: #4f46e5;
+        }
+
+        .status-cancelled {
+            background: #fee2e2;
+            color: #dc2626;
+        }
+
+        .status-paid {
+            background: #d1fae5;
+            color: #059669;
+        }
+
         .booking-actions {
             display: flex;
             gap: 10px;
@@ -283,6 +298,13 @@
             padding: 60px 0 30px;
         }
 
+        /* Confirmation Number */
+        .confirmation-number {
+            font-size: 12px;
+            color: #64748b;
+            margin-top: 4px;
+        }
+
         /* Responsive */
         @media (max-width: 768px) {
             .sidebar {
@@ -317,38 +339,7 @@
     </style>
 </head>
 <body>
-    <!-- Navigation -->
-    <nav class="navbar navbar-expand-lg">
-        <div class="container">
-            <a class="navbar-brand" href="index.jsp">
-                <i class="fas fa-plane"></i> VoyageConnect
-            </a>
-            
-            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
-                <span class="navbar-toggler-icon"></span>
-            </button>
-            
-            <div class="collapse navbar-collapse" id="navbarNav">
-                <ul class="navbar-nav ms-auto">
-                    <li class="nav-item">
-                        <a class="nav-link" href="index.jsp">Accueil</a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link" href="destinations.jsp">Destinations</a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link" href="contact.jsp">Contact</a>
-                    </li>
-                </ul>
-                
-                <div class="d-flex ms-3">
-                    <a href="index.jsp" class="btn btn-primary me-2">
-                        <i class="fas fa-sign-out-alt me-2"></i>Déconnexion
-                    </a>
-                </div>
-            </div>
-        </div>
-    </nav>
+  <jsp:include page="fragments/header.jsp" />
 
     <div class="container-fluid">
         <div class="row">
@@ -393,7 +384,7 @@
             <!-- Main Content -->
             <div class="col-lg-10 col-md-9">
                 <div class="main-content">
-                    <h1 class="page-title">Bonjour, Sarah !</h1>
+                    <h1 class="page-title">Bonjour, ${sessionScope.user.firstName} !</h1>
                     <p class="page-subtitle">Voici un aperçu de votre activité récente</p>
                     
                     <!-- Stats -->
@@ -403,7 +394,7 @@
                                 <div class="stats-icon primary">
                                     <i class="fas fa-calendar-check"></i>
                                 </div>
-                                <div class="stats-value">5</div>
+                                <div class="stats-value">${sessionScope.reservationsCount}</div>
                                 <div class="stats-label">Réservations</div>
                             </div>
                         </div>
@@ -413,7 +404,7 @@
                                 <div class="stats-icon success">
                                     <i class="fas fa-heart"></i>
                                 </div>
-                                <div class="stats-value">12</div>
+                                <div class="stats-value">2</div>
                                 <div class="stats-label">Favoris</div>
                             </div>
                         </div>
@@ -423,7 +414,7 @@
                                 <div class="stats-icon warning">
                                     <i class="fas fa-star"></i>
                                 </div>
-                                <div class="stats-value">8</div>
+                                <div class="stats-value">0</div>
                                 <div class="stats-label">Avis déposés</div>
                             </div>
                         </div>
@@ -433,39 +424,117 @@
                                 <div class="stats-icon info">
                                     <i class="fas fa-euro-sign"></i>
                                 </div>
-                                <div class="stats-value">2,450</div>
+                                <div class="stats-value">
+                                    <fmt:formatNumber value="4000" type="currency" currencySymbol="€" minFractionDigits="0"/>
+                                </div>
                                 <div class="stats-label">Total dépensé</div>
                             </div>
                         </div>
                     </div>
                     
-                    <!-- Recent Bookings -->
+                    <!-- Recent Reservations -->
                     <div class="bookings-card" data-aos="fade-up">
                         <h2 class="card-title">Réservations récentes</h2>
                         
-                        <div class="booking-item">
-                            <img src="https://images.unsplash.com/photo-1502602898657-3e91760cbb34?ixlib=rb-4.0.3&auto=format&fit=crop&w=100&q=60" alt="Paris" class="booking-image">
-                            <div class="booking-info">
-                                <h4 class="booking-title">Séjour romantique à Paris</h4>
-                                <p class="booking-details">15 - 19 janvier 2024 • 2 adultes</p>
-                                <span class="booking-status status-confirmed">Confirmé</span>
-                            </div>
-                            <div class="booking-actions">
-                                <a href="booking-detail.jsp" class="btn-action btn-primary-action">Voir</a>
-                                <a href="#" class="btn-action btn-outline-action">Modifier</a>
+                        <!-- Check if there are reservations -->
+                        <c:choose>
+                            <c:when test="${not empty sessionScope.allReservations}">
+                                <c:forEach var="reservation" items="${sessionScope.allReservations}" varStatus="status">
+                                    <div class="booking-item">
+                                        <img src="${reservation.offer.imageUrl}" alt="${reservation.offer.title}" class="booking-image">
+                                        <div class="booking-info">
+                                            <h4 class="booking-title">${reservation.offer.title}</h4>
+                                            <p class="booking-details">
+                                                <fmt:formatDate value="${reservation.startDate}" pattern="dd MMMM yyyy"/> - 
+                                                <fmt:formatDate value="${reservation.endDate}" pattern="dd MMMM yyyy"/> • 
+                                                ${reservation.numberOfPersons} personne${reservation.numberOfPersons > 1 ? 's' : ''}
+                                            </p>
+                                            <span class="booking-status status-${reservation.status.toString().toLowerCase()}">${reservation.status.toString().toLowerCase()}</span>
+                                            <div class="confirmation-number">
+                                                <i class="fas fa-ticket-alt me-1"></i>${reservation.confirmationNumber}
+                                            </div>
+                                        </div>
+                                        <div class="booking-actions">
+                                            <a href="reservation-detail?id=${reservation.id}" class="btn-action btn-primary-action">Voir</a>
+                                            <c:choose>
+                                                <c:when test="${reservation.status == 'PENDING'}">
+                                                    <a href="pay-reservation?id=${reservation.id}" class="btn-action btn-primary-action">Payer</a>
+                                                    <a href="cancel-reservation?id=${reservation.id}" class="btn-action btn-outline-action">Annuler</a>
+                                                </c:when>
+                                                <c:when test="${reservation.status == 'CONFIRMED'}">
+                                                    <a href="modify-reservation?id=${reservation.id}" class="btn-action btn-outline-action">Modifier</a>
+                                                </c:when>
+                                                <c:when test="${reservation.status == 'COMPLETED'}">
+                                                    <a href="review?reservationId=${reservation.id}" class="btn-action btn-primary-action">Avis</a>
+                                                    <a href="#" class="btn-action btn-outline-action">Partager</a>
+                                                </c:when>
+                                                <c:when test="${reservation.status == 'PAID'}">
+                                                    <a href="reservation-detail?id=${reservation.id}" class="btn-action btn-outline-action">Facture</a>
+                                                </c:when>
+                                                <c:otherwise>
+                                                    <span class="text-muted">Action non disponible</span>
+                                                </c:otherwise>
+                                            </c:choose>
+                                        </div>
+                                    </div>
+                                </c:forEach>
+                            </c:when>
+                            <c:otherwise>
+                                <div class="alert alert-info">
+                                    <i class="fas fa-info-circle me-2"></i>Vous n'avez pas encore de réservations.
+                                    <a href="offers.jsp" class="ms-2">Découvrez nos offres</a>
+                                </div>
+                            </c:otherwise>
+                        </c:choose>
+                    </div>
+
+                    <!-- Additional Reservation Info -->
+                    <div class="row">
+                        <div class="col-md-6" data-aos="fade-up">
+                            <div class="bookings-card">
+                                <h3 class="card-title">Réservations à venir</h3>
+                                <c:choose>
+                                    <c:when test="${not empty sessionScope.upcomingReservations}">
+                                        <c:forEach var="reservation" items="${sessionScope.upcomingReservations}" begin="0" end="2">
+                                            <div class="booking-item">
+                                                <div class="booking-info">
+                                                    <h5 class="booking-title">${reservation.offer.title}</h5>
+                                                    <p class="booking-details">
+                                                        <fmt:formatDate value="${reservation.startDate}" pattern="dd/MM/yyyy"/>
+                                                        - ${reservation.getDaysUntilDeparture()} jours
+                                                    </p>
+                                                </div>
+                                            </div>
+                                        </c:forEach>
+                                    </c:when>
+                                    <c:otherwise>
+                                        <p class="text-muted">Aucune réservation à venir</p>
+                                    </c:otherwise>
+                                </c:choose>
                             </div>
                         </div>
                         
-                        <div class="booking-item">
-                            <img src="https://images.unsplash.com/photo-1550340499-a6c60fc8287c?ixlib=rb-4.0.3&auto=format&fit=crop&w=100&q=60" alt="Lyon" class="booking-image">
-                            <div class="booking-info">
-                                <h4 class="booking-title">Week-end à Lyon</h4>
-                                <p class="booking-details">8 - 10 décembre 2023 • 2 adultes</p>
-                                <span class="booking-status status-confirmed">Terminé</span>
-                            </div>
-                            <div class="booking-actions">
-                                <a href="#" class="btn-action btn-primary-action">Avis</a>
-                                <a href="#" class="btn-action btn-outline-action">Partager</a>
+                        <div class="col-md-6" data-aos="fade-up">
+                            <div class="bookings-card">
+                                <h3 class="card-title">Dernières réservations</h3>
+                                <c:choose>
+                                    <c:when test="${not empty sessionScope.completedReservations}">
+                                        <c:forEach var="reservation" items="${sessionScope.completedReservations}" begin="0" end="2">
+                                            <div class="booking-item">
+                                                <div class="booking-info">
+                                                    <h5 class="booking-title">${reservation.offer.title}</h5>
+                                                    <p class="booking-details">
+                                                        <fmt:formatDate value="${reservation.endDate}" pattern="dd/MM/yyyy"/>
+                                                        - ${reservation.getDurationInDays()} jours
+                                                    </p>
+                                                </div>
+                                            </div>
+                                        </c:forEach>
+                                    </c:when>
+                                    <c:otherwise>
+                                        <p class="text-muted">Aucune réservation terminée</p>
+                                    </c:otherwise>
+                                </c:choose>
                             </div>
                         </div>
                     </div>
@@ -474,12 +543,7 @@
         </div>
     </div>
 
-    <!-- Footer -->
-    <footer class="footer">
-        <div class="container">
-            <p>&copy; 2024 VoyageConnect. Tous droits réservés.</p>
-        </div>
-    </footer>
+    <jsp:include page="fragments/footer.jsp" />
 
     <!-- Bootstrap JS -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
@@ -491,6 +555,14 @@
         AOS.init({
             duration: 600,
             once: true
+        });
+        
+        // Active sidebar menu
+        document.querySelectorAll('.sidebar-menu a').forEach(link => {
+            link.addEventListener('click', function(e) {
+                document.querySelector('.sidebar-menu a.active').classList.remove('active');
+                this.classList.add('active');
+            });
         });
     </script>
 </body>

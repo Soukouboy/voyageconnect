@@ -19,7 +19,7 @@ import java.util.List;
 /**
  * Servlet pour la recherche d'offres
  */
-@WebServlet(name = "SearchServlet", urlPatterns = {"/search"})
+@WebServlet("/search")
 public class SearchServlet extends HttpServlet {
     
     private OfferService offerService;
@@ -42,70 +42,33 @@ public class SearchServlet extends HttpServlet {
         String endDateStr = request.getParameter("retourdate");
         String travelersStr = request.getParameter("voyageurs");
         String type = request.getParameter("type"); // une seule valeur
-        
-        try {
-            // Parser les dates
-            Date startDate = null;
-            Date endDate = null;
-            Integer travelers = 1;
-            
-            SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
-            
-            if (startDateStr != null && !startDateStr.trim().isEmpty()) {
-                startDate = sdf.parse(startDateStr);
-            }
-            
-            if (endDateStr != null && !endDateStr.trim().isEmpty()) {
-                endDate = sdf.parse(endDateStr);
-            }
-            
-            if (travelersStr != null && !travelersStr.trim().isEmpty()) {
-                travelers = Integer.parseInt(travelersStr);
-            }
-            
-            // Effectuer la recherche
-           List<Offer> searchResults ;
-            
-          
-            
-             
-            request.setAttribute("searchDestination", destination);
-            request.setAttribute("searchStartDate", startDateStr);
-            request.setAttribute("searchEndDate", endDateStr);
-            request.setAttribute("searchTravelers", travelersStr);
-          //  request.setAttribute("resultCount", searchResults.size());
-            //request.setAttribute("offers", searchResults);
-            
-            switch(type) {
-            case "vol":
-             //   offerService = offerService.findFlightsByDestination(city);
-                break;
-            case "hotel":
-               // offerService = offerService.findHotelsByDestination(city);
-                break;
-            case "circuit":
-                //offerService = offerService.findCircuitsByDestination(city);
-                break;
-            default:
-                //offerService = List.of();
-        }
-        
-            
+  
+ 
+        	try {
+                // Appel du service de recherche
+                List<Offer> results = offerService.searchOffersByDestinationAndOfferType(destination);
+                request.setAttribute("offers", results);
+                
+                request.setAttribute("searchDestination", destination);
+                request.setAttribute("searchStartDate", startDateStr);
+                request.setAttribute("searchEndDate", endDateStr);
+                request.setAttribute("searchTravelers", travelersStr);
+              //  request.setAttribute("resultCount", searchResults.size());
+                //request.setAttribute("offers", searchResults);
+                
+                // Rediriger vers la page de résultats
+                request.getRequestDispatcher("/WEB-INF/views/search.jsp").forward(request, response);
 
-            // Rediriger vers la page de résultats
-            request.getRequestDispatcher("/WEB-INF/views/search.jsp").forward(request, response);
-            
-        } catch (ParseException e) {
-            System.err.println("❌ Erreur de parsing de date");
-            e.printStackTrace();
-            request.setAttribute("errorMessage", "Format de date invalide");
-            request.getRequestDispatcher("/WEB-INF/views/error.jsp").forward(request, response);
-        } catch (Exception e) {
-            System.err.println("❌ Erreur lors de la recherche");
-            e.printStackTrace();
-            request.setAttribute("errorMessage", "Une erreur est survenue lors de la recherche");
-            request.getRequestDispatcher("/WEB-INF/views/error.jsp").forward(request, response);
-        }
+                
+            } catch (IllegalArgumentException e) {
+                // Gestion des erreurs de validation
+                request.setAttribute("errorMessage", e.getMessage());
+            } catch (Exception e) {
+                // Gestion des erreurs techniques
+                e.printStackTrace();
+                request.setAttribute("errorMessage", "Erreur lors de la recherche");
+            }
+          
     }
     
     @Override

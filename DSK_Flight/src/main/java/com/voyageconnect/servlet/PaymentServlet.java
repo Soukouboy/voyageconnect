@@ -118,6 +118,8 @@ public class PaymentServlet extends HttpServlet {
         
         User user = (User) session.getAttribute("user");
         
+        Reservation reservation = (Reservation) session.getAttribute("reservation");
+        
         try {
             // Récupérer les paramètres du formulaire
             String reservationIdStr = request.getParameter("reservationId");
@@ -125,29 +127,19 @@ public class PaymentServlet extends HttpServlet {
             String cardNumber = request.getParameter("cardNumber");
             String cardName = request.getParameter("cardName");
             String cardExpiry = request.getParameter("cardExpiry");
-            String cardCvv = request.getParameter("cardCvv");
+            String cardCvv = request.getParameter("cvv");
             
             // Valider les paramètres
-            if (reservationIdStr == null || paymentMethodStr == null) {
-                request.setAttribute("errorMessage", "Méthode de paiement requise");
+            if (reservation.getId() == null) {
+                request.setAttribute("errorMessage", "ID reservation requis");
                 doGet(request, response);
                 return;
             }
             
-            Long reservationId = Long.parseLong(reservationIdStr);
-            PaymentMethod paymentMethod = PaymentMethod.valueOf(paymentMethodStr);
             
-            // Si paiement par carte, valider les informations
-            if (paymentMethod == PaymentMethod.CREDIT_CARD) {
-                if (cardNumber == null || cardNumber.isEmpty() ||
-                    cardName == null || cardName.isEmpty() ||
-                    cardExpiry == null || cardExpiry.isEmpty() ||
-                    cardCvv == null || cardCvv.isEmpty()) {
-                    
-                    request.setAttribute("errorMessage", "Toutes les informations de carte sont requises");
-                    doGet(request, response);
-                    return;
-                }
+            PaymentMethod paymentMethod = PaymentMethod.CREDIT_CARD;
+            
+           
                 
                 // Valider le format du numéro de carte (simple validation)
                 cardNumber = cardNumber.replaceAll("\\s+", "");
@@ -156,11 +148,11 @@ public class PaymentServlet extends HttpServlet {
                     doGet(request, response);
                     return;
                 }
-            }
+            
             
             // Traiter le paiement
             Payment payment = paymentService.processPayment(
-                reservationId,
+                reservation.getId(),
                 user.getId(),
                 paymentMethod,
                 cardNumber
@@ -178,16 +170,16 @@ public class PaymentServlet extends HttpServlet {
             
         } catch (NumberFormatException e) {
             request.setAttribute("errorMessage", "Données invalides");
-            doGet(request, response);
+             request.getRequestDispatcher("error.jsp").forward(request, response);
             
         } catch (IllegalArgumentException e) {
             request.setAttribute("errorMessage", e.getMessage());
-            doGet(request, response);
+            request.getRequestDispatcher("error.jsp").forward(request, response);
             
         } catch (RuntimeException e) {
             // Le paiement a échoué
             request.setAttribute("errorMessage", e.getMessage());
-            doGet(request, response);
+            request.getRequestDispatcher("error.jsp").forward(request, response);
             
         } catch (Exception e) {
             e.printStackTrace();

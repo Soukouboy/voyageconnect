@@ -91,6 +91,15 @@ public class ReservationService {
         return created;
     }
     
+    public List<Reservation> findAllReservation(){
+    	return reservationDAO.findAll();
+    }
+    
+    public List<Reservation> findAllReservationWithAssociation(){
+    	return reservationDAO.findAllWithAssociations();
+    	
+    }
+    
     /**
      * Calcule le montant total d'une réservation
      */

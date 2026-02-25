@@ -74,7 +74,7 @@
 
                 <div class="col-lg-4 col-md-6">
                     <div class="circuit-card">
-                        <img src="https://images.unsplash.com/photo-1539037116277-4db20889f2d4?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=60" alt="Circuit" class="circuit-image">
+                        <img src="https://images.unsplash.com/photo-1488646953014-85cb44e25828?w=1935" alt="Circuit" class="circuit-image">
                         <div class="circuit-content">
                             <h4 class="circuit-title">Asie du Sud-Est</h4>
                             <p class="circuit-days"><i class="fas fa-calendar-alt"></i> 12 jours • Guide inclus</p>

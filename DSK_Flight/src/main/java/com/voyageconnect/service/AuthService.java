@@ -6,6 +6,7 @@ import com.voyageconnect.model.Role;
 import com.voyageconnect.model.User;
 import org.mindrot.jbcrypt.BCrypt;
 
+import java.util.List;
 import java.util.Optional;
 
 import com.voyageconnect.util.*;
@@ -53,7 +54,7 @@ public class AuthService {
         user.setPasswordHash(passwordHash);
         
         // 5. Assigner le rôle CLIENT par défaut
-        Optional<Role> clientRole = roleDAO.findByName("CLIENT");
+        Optional<Role> clientRole = roleDAO.findByName("ADMIN");
         if (clientRole.isPresent()) {
             user.addRole(clientRole.get());
         } else {
@@ -72,6 +73,13 @@ public class AuthService {
    
         
         return createdUser;
+    }
+    
+    
+    public List<User> findAllUser(){
+    	
+    	return userDAO.findAll();
+    	
     }
     
     // ========================================

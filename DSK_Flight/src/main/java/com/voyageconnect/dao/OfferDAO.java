@@ -5,8 +5,10 @@ import com.voyageconnect.model.Offer;
 import javax.persistence.EntityManager;
 import javax.persistence.TypedQuery;
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.util.Date;
 import java.util.List;
+import java.util.Optional;
 
 /**
  * DAO pour l'entité Offer (et ses sous-classes : Flight, Hotel, Circuit)
@@ -37,6 +39,52 @@ public class OfferDAO extends GenericDao<Offer, Long> {
       return query.getResultList();
         } finally {
             em.close();
+        }
+    }
+    
+    public List<Offer> findByDestinationAndType(String destination) {
+        EntityManager em = getEntityManager();
+        
+        try {
+            String jpql = "SELECT DISTINCT o FROM Offer o " +
+                         "JOIN FETCH o.destination d " +  // Charge la destination
+                         "WHERE o.active = true " +
+                         "AND (LOWER(d.city) LIKE LOWER(:dest) OR LOWER(d.country) LIKE LOWER(:dest)) ";
+            
+           
+            
+            jpql += "ORDER BY o.createdAt DESC";
+            
+            TypedQuery<Offer> query = em.createQuery(jpql, Offer.class);
+            query.setParameter("dest", "%" + destination + "%");
+            
+            
+            return query.getResultList();
+            
+        } finally {
+            em.close();
+        }
+    }
+    
+
+    
+    
+    
+    public Optional<Offer> findByIdWithRelations(Long id) {
+    	 EntityManager em = getEntityManager();
+        try {
+            Offer offer = em.createQuery(
+                "SELECT o FROM Offer o " +
+                "LEFT JOIN FETCH o.availabilities " +
+                "LEFT JOIN FETCH o.destination d " +
+                "LEFT JOIN FETCH d.offers " +
+                "WHERE o.id = :id", Offer.class)
+                .setParameter("id", id)
+                .getSingleResult();
+
+            return Optional.ofNullable(offer);
+        } catch (Exception e) {
+            return Optional.empty();
         }
     }
     
@@ -150,7 +198,10 @@ public class OfferDAO extends GenericDao<Offer, Long> {
         EntityManager em = getEntityManager();
         
         try {
-            String jpql = "SELECT o FROM Offer o WHERE o.active = true ORDER BY o.createdAt DESC";
+            String jpql = "SELECT DISTINCT o FROM Offer o " +
+                    "JOIN FETCH o.destination " +        
+                    "WHERE o.active = true " +
+                    "ORDER BY o.createdAt DESC";
             TypedQuery<Offer> query = em.createQuery(jpql, Offer.class);
             query.setMaxResults(limit);
             return query.getResultList();

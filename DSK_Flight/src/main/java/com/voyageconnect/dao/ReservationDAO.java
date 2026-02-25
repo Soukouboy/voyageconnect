@@ -38,6 +38,21 @@ public class ReservationDAO extends GenericDao<Reservation, Long> {
         }
     }
     
+    
+    public List<Reservation> findAllWithAssociations() {
+    	  EntityManager em = getEntityManager();
+    	  try {
+        return em.createQuery(
+            "SELECT r FROM Reservation r " +
+            "JOIN FETCH r.user u " +          // Charge l'utilisateur
+            "JOIN FETCH r.offer o " +         // Charge l'offre
+            "ORDER BY r.id DESC", Reservation.class)
+            .getResultList();
+    	   } finally {
+               em.close();
+           }
+    }
+    
     /**
      * Trouve les réservations d'un utilisateur par statut
      * 

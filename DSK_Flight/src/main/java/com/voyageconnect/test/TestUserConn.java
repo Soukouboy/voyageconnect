@@ -1,6 +1,13 @@
 package com.voyageconnect.test;
  
 
+import java.util.HashSet;
+import java.util.List;
+import java.util.Optional;
+import java.util.Set;
+
+import com.voyageconnect.model.Offer;
+import com.voyageconnect.model.Role;
 import com.voyageconnect.model.User;
 import com.voyageconnect.service.AuthService;
 import com.voyageconnect.service.NotificationService;
@@ -18,25 +25,29 @@ public class TestUserConn {
         System.out.println("========================================\n");
         
         AuthService authService = new AuthService();
+     
+        Long id= Long.parseLong("1");
+       
+      //  User user= new User("Soukouna","Diadie","06 49947330","soukounadiadie6@gmail.com","Soukouna2004");
+     //  Role role = new Role ("ADMIN");
         
-        try {
-            // ==========================================
-   
-        	OfferService offerService = new OfferService();
-
-        	
-            
-   } catch (Exception e) {
-            System.err.println("\n❌ ERREUR DÉTECTÉE !");
-            System.err.println("=====================================");
-            e.printStackTrace();
-            System.err.println("=====================================");
-        } finally {
-            // Fermer l'EntityManagerFactory
-            JPAUtil.closeEntityManagerFactory();
-            System.out.println("\n🔒 Ressources fermées.");
-        }
+        Optional<User> user=authService.findUserByEmail("soukounadiadie6@gmail.com");
+    //   Set<Role> roles = new HashSet<Role>();
+       
+        
+      //  User user1 = authService.register(user);
+        
+       
+     List <User>  users= authService.findAllUser();
+     
+     for (User user1:users) {
+    	 
+    	 System.out.println(user1.toString());
+    	 
+     }
+        
+        
+        
     }
-  
 }
 

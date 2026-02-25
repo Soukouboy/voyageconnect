@@ -23,23 +23,23 @@ public class UserDAO extends GenericDao<User, Long>{
      * @param email Email de l'utilisateur
      * @return Optional contenant l'utilisateur si trouvé
      */
-    public Optional<User> findByEmail(String email) {
-        EntityManager em = getEntityManager();
-        
-        try {
-            String jpql = "SELECT u FROM User u WHERE u.email = :email";
-            TypedQuery<User> query = em.createQuery(jpql, User.class);
-            query.setParameter("email", email);
-            
-            User user = query.getSingleResult();
-            return Optional.of(user);
-            
-        } catch (NoResultException e) {
-            return Optional.empty();
-        } finally {
-            em.close();
-        }
-    }
+	public Optional<User> findByEmail(String email) {
+	    EntityManager em = getEntityManager();
+
+	    try {
+	        String jpql = "SELECT u FROM User u JOIN FETCH u.roles WHERE u.email = :email";
+	        TypedQuery<User> query = em.createQuery(jpql, User.class);
+	        query.setParameter("email", email);
+
+	        User user = query.getSingleResult();
+	        return Optional.of(user);
+
+	    } catch (NoResultException e) {
+	        return Optional.empty();
+	    } finally {
+	        em.close();
+	    }
+	}
     
     /**
      * Vérifie si un email existe déjà
